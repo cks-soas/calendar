@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CKS Events Calendar</title>
+<meta name="description" content="Events calendar of the SOAS Centre of Korean Studies.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#121212,#f1f1f1);--muted:light-dark(#5e5e5e,#a9a9a9);--line:light-dark(#e6e2d6,#262626);--out:light-dark(#f7f5ef,#090909);--chip:light-dark(#fff3d1,#2b2100);--chipink:light-dark(#3b2a00,#ffd772);--gold:#F2A900;--black:#080808;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mast{background:var(--black);color:#fff;padding:clamp(24px,3.5vw,44px) max(5vw,16px) clamp(20px,3vw,32px);display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:18px}
+.eyebrow span{color:#bdbdbd;font-weight:400}
+.rule{width:56px;height:4px;background:var(--gold);margin-bottom:14px}
+h1{margin:0;font:400 clamp(32px,5vw,52px)/1.05 var(--serif);text-wrap:balance}
+h1 i{color:var(--gold)}
+.sub{color:#bdbdbd;margin-top:8px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 20px;border-radius:2px;border:2px solid var(--gold);background:var(--gold);color:var(--black);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border-color:var(--line)}
+.mast .btn.ghost{color:#fff;border-color:#555}
+.btn.danger{background:transparent;border-color:#c0392b;color:#c0392b}
+.btn.danger.armed{background:#c0392b;color:#fff}
+.btn[hidden]{display:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:start;max-width:1440px;margin:0 auto}
+.cal{padding:clamp(16px,2.5vw,32px) max(3vw,16px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.bar h2{margin:0 auto 0 0;font:400 clamp(26px,3vw,36px)/1.1 var(--serif)}
+.nav{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:2px;cursor:pointer;font-size:20px}
+.today-btn{height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);border-radius:2px;cursor:pointer;font-weight:600}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{font-size:13px;font-weight:700;color:var(--muted);padding:0 8px 6px}
+.grid{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{min-height:116px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:background .15s}
+.cell:hover{background:light-dark(#fffaf0,#151208)}
+.cell.out{background:var(--out);color:var(--muted)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.num{font:15px/1 var(--serif);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}
+.today .num{background:var(--gold);color:var(--black);font-weight:700}
+.chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--gold);background:var(--chip);color:var(--chipink);font-size:13px;line-height:1.3;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-radius:0 2px 2px 0}
+.chip b{font-weight:700}
+.more{font-size:13px;color:var(--muted);padding-left:6px}
+.dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.status{margin:12px 0 0;color:var(--muted);font-size:15px}
+.side{background:var(--gold);color:var(--black);padding:clamp(20px,2.5vw,32px) 24px;min-height:100%;align-self:stretch}
+.side h3{margin:0 0 4px;font:400 28px/1.15 var(--serif)}
+.side .hint{font-size:14px;margin:0 0 14px}
+.side .hint button{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-weight:600;min-height:0}
+.search{width:100%;height:44px;border:2px solid var(--black);background:#fff8e6;color:var(--black);padding:0 12px;font-size:16px;border-radius:2px;margin-bottom:12px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:none;border:0;border-top:2px solid rgba(8,8,8,.85);padding:12px 0;cursor:pointer;color:var(--black)}
+.item:hover .t{text-decoration:underline}
+.dd{text-align:center}.dd small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.dd span{font:30px/1 var(--serif)}
+.t{font-weight:700;line-height:1.3}
+.m{font-size:14px;line-height:1.4}
+.empty{border-top:2px solid rgba(8,8,8,.85);padding:14px 0;font-size:15px}
+.add-day{margin-top:12px;background:var(--black);color:var(--gold);border-color:var(--black);width:100%}
+dialog{border:0;padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink);border-radius:2px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog.small{width:min(420px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(8,8,8,.6)}
+.dh{background:var(--black);color:#fff;padding:20px 24px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dh h2{margin:0;font:400 28px/1.15 var(--serif)}
+.x{background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px;cursor:pointer;flex:none;margin:-8px -10px 0 0}
+.db{padding:20px 24px 24px}
+form .db{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+label,.fld{display:block;font-size:14px;font-weight:600}
+label>input,label>textarea,.fld>.tp{width:100%;margin-top:4px}label>input,label>textarea{display:block}
+label.full{grid-column:1/-1}
+label em,.fld em{font-style:normal;color:#b07a00}
+label small,.fld small{font-weight:400;color:var(--muted)}
+input,textarea,select{border:1px solid var(--line);background:light-dark(#fff,#161616);border-radius:2px;padding:10px 12px;font-size:16px;font-weight:400}
+input,select{height:44px}
+.tp{display:flex;gap:6px;align-items:center}.tp select{flex:1;padding:0 8px;cursor:pointer}
+textarea{min-height:110px;resize:vertical}
+.err{grid-column:1/-1;color:#c0392b;font-size:14px;margin:0;min-height:1em}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.facts{margin:0 0 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0}
+.facts dt,.facts dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.facts dt{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding-right:20px;color:var(--muted);padding-top:12px}
+.facts a{color:inherit}
+.ov{white-space:pre-wrap;margin:0 0 16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--black);color:#fff;border-left:4px solid var(--gold);padding:12px 18px;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar h2{flex-basis:100%;margin-bottom:4px}.cell{min-height:58px;padding:4px;align-items:center}.chip,.more{display:none}.dots{display:flex;justify-content:center;padding:0}.dow div{padding:0 0 6px;text-align:center;font-size:13px}form .db{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{padding-bottom:0;border:0}.facts dd{border:0;padding-top:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div>
+    <div class="eyebrow">SOAS <span>·</span> Centre of Korean Studies</div>
+    <div class="rule"></div>
+    <h1>Centre Events <i>&amp;</i> Calendar</h1>
+    <div class="sub">Everything happening at CKS, added by the people running it</div>
+  </div>
+  <div class="hbtns">
+    <button class="btn" id="addBtn" type="button" hidden>+ Add an event</button>
+    <button class="btn ghost" id="signBtn" type="button">Staff sign in</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="cal" aria-label="Month calendar">
+    <div class="bar">
+      <h2 id="month">Month</h2>
+      <button class="nav" id="prev" type="button" aria-label="Previous month">‹</button>
+      <button class="today-btn" id="todayBtn" type="button">Today</button>
+      <button class="nav" id="next" type="button" aria-label="Next month">›</button>
+    </div>
+    <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="grid" id="grid"></div>
+    <p class="status" id="status">Loading events…</p>
+  </section>
+  <aside class="side" aria-label="Event list">
+    <h3 id="aHead">Coming up</h3>
+    <p class="hint" id="aHint">Pick a day on the calendar to see just that day.</p>
+    <input class="search" id="q" type="search" placeholder="Search title, partner, contact, venue" aria-label="Search events">
+    <div id="list"></div>
+    <button class="btn add-day" id="addDay" type="button" hidden>+ Add an event on this day</button>
+  </aside>
+</main>
+
+<dialog id="formDlg" aria-labelledby="fTitle">
+  <form id="form" novalidate>
+    <div class="dh"><h2 id="fTitle">Add an event</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="db">
+      <label class="full">Event title <em>*</em><input name="title" maxlength="140" required></label>
+      <div class="fld" role="group" aria-label="Date">Date <em>*</em><span class="tp" id="dp"></span></div>
+      <label>Venue <em>*</em><input name="venue" maxlength="140" placeholder="e.g. Room 4429, Main Building" required></label>
+      <div class="fld" role="group" aria-label="Start time">Start time <em>*</em><span class="tp" data-t="start"></span></div>
+      <div class="fld" role="group" aria-label="End time">End time <small>optional</small><span class="tp" data-t="end"></span></div>
+      <label>Point of contact <em>*</em><input name="poc" maxlength="100" placeholder="Name" required></label>
+      <label>Contact email <small>optional</small><input name="pocEmail" type="email" maxlength="120"></label>
+      <label class="full">Partner institution <small>if any</small><input name="partner" maxlength="160" placeholder="e.g. Korea Foundation"></label>
+      <label class="full">Overview <small>a few sentences</small><textarea name="summary" maxlength="1200"></textarea></label>
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="acts"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit" id="saveBtn">Save event</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewDlg" aria-labelledby="vTitle">
+  <div class="dh"><h2 id="vTitle"></h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <dl class="facts" id="vFacts"></dl>
+    <p class="ov" id="vOv"></p>
+    <div class="acts" id="vActs"><button class="btn danger" type="button" id="delBtn">Delete</button><button class="btn" type="button" id="editBtn">Edit</button></div>
+  </div>
+</dialog>
+
+<dialog id="loginDlg" class="small" aria-labelledby="lTitle">
+  <form id="loginForm" novalidate>
+    <div class="dh"><h2 id="lTitle">Staff sign in</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="db">
+      <label class="full">Staff password<input name="pw" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="lErr" role="alert"></p>
+      <div class="acts"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit" id="loginBtn">Sign in</button></div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ===== SETUP: fill these in (see README.md) ===== */
+const CONFIG={
+  supabaseUrl:'https://mrjirkptvouovzhctypy.supabase.co',
+  supabaseKey:'YOUR-ANON-OR-PUBLISHABLE-KEY',
+  staffEmail:'cks.soas@gmail.com'
+};
+/* ================================================ */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fmtT=t=>{if(!/^\d\d:\d\d$/.test(t||''))return '';const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${pad(m)} ${h<12?'am':'pm'}`};
+const fmtD=s=>{const d=parse(s);return `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+const when=e=>fmtT(e.start)+(e.end?' – '+fmtT(e.end):'');
+
+let events=[],sel=null,sb=null,signedIn=false,current=null,editing=null,loaded=false;
+const view=new Date();view.setDate(1);
+
+const status=t=>{$('#status').textContent=t;$('#status').hidden=!t};
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)};
+
+function renderGrid(){
+  $('#month').textContent=`${MON[view.getMonth()]} ${view.getFullYear()}`;
+  const y=view.getFullYear(),m=view.getMonth();
+  const off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  const cells=Math.ceil((off+days)/7)*7,today=ymd(new Date());
+  const by={};for(const e of events)(by[e.date]||=[]).push(e);
+  let h='';
+  for(let i=0;i<cells;i++){
+    const d=new Date(y,m,1-off+i),k=ymd(d),ev=by[k]||[];
+    h+=`<div class="cell${d.getMonth()!==m?' out':''}${k===today?' today':''}${k===sel?' sel':''}" data-d="${k}" role="button" tabindex="0" aria-label="${d.getDate()} ${MON[d.getMonth()]}${ev.length?', '+ev.length+' event'+(ev.length>1?'s':''):''}"><span class="num">${d.getDate()}</span>`+
+      ev.slice(0,3).map(e=>`<button class="chip" type="button" data-id="${esc(e.id)}" title="${esc(e.title)}"><b>${esc(fmtT(e.start))}</b> ${esc(e.title)}</button>`).join('')+
+      (ev.length>3?`<span class="more">+${ev.length-3} more</span>`:'')+
+      `<span class="dots">${ev.slice(0,4).map(()=>'<i></i>').join('')}</span></div>`;
+  }
+  $('#grid').innerHTML=h;
+}
+
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  let list,head,hint;
+  if(q){
+    list=events.filter(e=>[e.title,e.partner,e.poc,e.venue,e.summary].some(v=>String(v||'').toLowerCase().includes(q)));
+    head='Search results';hint=`${list.length} event${list.length===1?'':'s'} matching “${esc(q)}”.`;
+  }else if(sel){
+    list=events.filter(e=>e.date===sel);head=fmtD(sel);hint='<button type="button" id="clearSel">Back to what’s coming up</button>';
+  }else{
+    const t=ymd(new Date());list=events.filter(e=>e.date>=t).slice(0,12);head='Coming up';hint='Pick a day on the calendar to see just that day.';
+  }
+  $('#aHead').textContent=head;$('#aHint').innerHTML=hint;
+  $('#addDay').hidden=!(sel&&!q&&signedIn);
+  $('#list').innerHTML=list.length?list.map(e=>{const d=parse(e.date);return `<button class="item" type="button" data-id="${esc(e.id)}"><div class="dd"><small>${DAY[d.getDay()].slice(0,3)}</small><span>${d.getDate()}</span><small>${MON[d.getMonth()].slice(0,3)}</small></div><div><div class="t">${esc(e.title)}</div><div class="m">${esc(when(e))}${e.venue?' · '+esc(e.venue):''}</div>${e.partner?`<div class="m">With ${esc(e.partner)}</div>`:''}<div class="m">Contact: ${esc(e.poc)}</div></div></button>`}).join('')
+    :`<div class="empty">${!loaded?'Waiting for the calendar…':q?'Nothing matches that search.':sel?'No events on this day yet.':'No upcoming events yet.'}</div>`;
+}
+const render=()=>{renderGrid();renderList()};
+
+/* date and time pickers */
+const dp=$('#dp'),Y0=new Date().getFullYear();
+dp.innerHTML=`<select data-p="d" aria-label="Day">${[...Array(31)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select>`+
+  `<select data-p="mo" aria-label="Month">${MON.map((m,i)=>`<option value="${pad(i+1)}">${m.slice(0,3)}</option>`).join('')}</select>`+
+  `<select data-p="y" aria-label="Year">${[...Array(5)].map((_,i)=>`<option>${Y0-1+i}</option>`).join('')}</select>`;
+const dsel=p=>dp.querySelector(`[data-p=${p}]`);
+function getD(){const d=+dsel('d').value,v=`${dsel('y').value}-${dsel('mo').value}-${pad(d)}`;return parse(v).getDate()===d?v:'bad'}
+function setD(v){const t=parse(/^\d{4}-\d\d-\d\d$/.test(v||'')?v:ymd(new Date())),y=String(t.getFullYear());
+  if(![...dsel('y').options].some(o=>o.value===y))dsel('y').add(new Option(y));
+  dsel('d').value=String(t.getDate());dsel('mo').value=pad(t.getMonth()+1);dsel('y').value=y}
+const tp=n=>document.querySelector(`.tp[data-t="${n}"]`);
+for(const s of document.querySelectorAll('.tp[data-t]')){
+  const n=s.dataset.t;
+  s.innerHTML=`<select data-p="h" aria-label="${n} hour"><option value="">--</option>${[...Array(12)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select><span>:</span>`+
+    `<select data-p="m" aria-label="${n} minutes">${[...Array(12)].map((_,i)=>`<option>${pad(i*5)}</option>`).join('')}</select>`+
+    `<select data-p="ap" aria-label="${n} AM or PM"><option>AM</option><option>PM</option></select>`;
+}
+function getT(n){const s=tp(n),h=s.querySelector('[data-p=h]').value;if(!h)return '';
+  return pad((+h%12)+(s.querySelector('[data-p=ap]').value==='PM'?12:0))+':'+s.querySelector('[data-p=m]').value}
+function setT(n,v){const s=tp(n),H=s.querySelector('[data-p=h]'),M=s.querySelector('[data-p=m]'),A=s.querySelector('[data-p=ap]');
+  if(!/^\d\d:\d\d$/.test(v||'')){H.value='';M.value='00';A.value='PM';return}
+  const[h,m]=v.split(':').map(Number);H.value=String((h%12)||12);A.value=h<12?'AM':'PM';
+  const mm=pad(m);if(![...M.options].some(o=>o.value===mm))M.add(new Option(mm));M.value=mm}
+
+/* data */
+const fromRow=r=>({id:r.id,title:r.title,date:r.date,start:r.start_time,end:r.end_time||'',venue:r.venue,poc:r.poc,pocEmail:r.poc_email||'',partner:r.partner||'',summary:r.summary||''});
+async function load(){
+  if(!sb)return;
+  const{data,error}=await sb.from('events').select('*').order('date').order('start_time');
+  if(error){status('Couldn’t load events. Check the connection and try again.');return}
+  events=data.map(fromRow);loaded=true;status('');render();
+}
+function setAuth(v){
+  signedIn=v;$('#addBtn').hidden=!v;$('#signBtn').textContent=v?'Sign out':'Staff sign in';renderList();
+}
+
+function openView(id){
+  const e=events.find(x=>x.id===id);if(!e)return;current=e;
+  $('#vTitle').textContent=e.title;
+  const rows=[['Date',esc(fmtD(e.date))],['Time',esc(when(e))],['Venue',esc(e.venue)],
+    ['Contact',esc(e.poc)+(e.pocEmail?`<br><a href="mailto:${esc(e.pocEmail)}">${esc(e.pocEmail)}</a>`:'')]];
+  if(e.partner)rows.push(['Partner',esc(e.partner)]);
+  $('#vFacts').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#vOv').textContent=e.summary||'';$('#vOv').hidden=!e.summary;
+  $('#vActs').hidden=!signedIn;
+  const del=$('#delBtn');del.classList.remove('armed');del.textContent='Delete';
+  $('#viewDlg').showModal();
+}
+
+function openForm(e,date){
+  if(!signedIn){openLogin();return}
+  editing=e||null;const f=$('#form');f.reset();$('#fErr').textContent='';
+  $('#fTitle').textContent=e?'Edit event':'Add an event';
+  const v=e||{date:date||ymd(new Date())};
+  for(const k of ['title','venue','poc','pocEmail','partner','summary'])f.elements[k].value=v[k]||'';
+  setD(v.date);setT('start',v.start);setT('end',v.end);
+  $('#formDlg').showModal();f.elements.title.focus();
+}
+
+async function save(ev){
+  ev.preventDefault();
+  const f=ev.target,g=k=>f.elements[k].value.trim();
+  const data={title:g('title'),date:getD(),start:getT('start'),end:getT('end'),venue:g('venue'),poc:g('poc'),pocEmail:g('pocEmail'),partner:g('partner'),summary:g('summary')};
+  const miss=[['title','a title'],['start','a start time'],['venue','a venue'],['poc','a point of contact']].filter(([k])=>!data[k]).map(x=>x[1]);
+  if(data.date==='bad'){$('#fErr').textContent='That date doesn’t exist — check the day and month.';return}
+  if(miss.length){$('#fErr').textContent='Please add '+miss.join(', ')+'.';return}
+  if(data.end&&data.end<=data.start){$('#fErr').textContent='End time should be after the start time.';return}
+  if(data.pocEmail&&!f.elements.pocEmail.checkValidity()){$('#fErr').textContent='That email address doesn’t look right.';return}
+  const row={title:data.title,date:data.date,start_time:data.start,end_time:data.end||null,venue:data.venue,poc:data.poc,poc_email:data.pocEmail||null,partner:data.partner||null,summary:data.summary||null,updated_at:new Date().toISOString()};
+  const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const q=editing?sb.from('events').update(row).eq('id',editing.id):sb.from('events').insert(row);
+    const{data:out,error}=await q.select();
+    if(error||!out||!out.length)throw error||new Error('not saved');
+    $('#formDlg').close();toast(editing?'Event updated':'Event added');
+    const d=parse(data.date);view.setFullYear(d.getFullYear(),d.getMonth(),1);sel=data.date;await load();
+  }catch(err){$('#fErr').textContent='Couldn’t save. Please sign in again and retry.'}
+  finally{btn.disabled=false;btn.textContent='Save event'}
+}
+
+async function remove(){
+  const b=$('#delBtn');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Click again to delete';return}
+  const{data,error}=await sb.from('events').delete().eq('id',current.id).select();
+  if(error||!data||!data.length){toast('Couldn’t delete this event. Try signing in again.');return}
+  $('#viewDlg').close();toast('Event deleted');load();
+}
+
+function openLogin(){$('#loginForm').reset();$('#lErr').textContent='';$('#loginDlg').showModal();$('#loginForm').elements.pw.focus()}
+async function login(ev){
+  ev.preventDefault();
+  const pw=ev.target.elements.pw.value;if(!pw){$('#lErr').textContent='Please enter the staff password.';return}
+  const b=$('#loginBtn');b.disabled=true;b.textContent='Signing in…';
+  const{error}=await sb.auth.signInWithPassword({email:CONFIG.staffEmail,password:pw});
+  b.disabled=false;b.textContent='Sign in';
+  if(error){$('#lErr').textContent='That password isn’t right.';return}
+  $('#loginDlg').close();toast('Signed in — you can now add events');
+}
+
+$('#grid').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(c){e.stopPropagation();openView(c.dataset.id);return}
+  const cell=e.target.closest('.cell');if(!cell)return;
+  sel=sel===cell.dataset.d?null:cell.dataset.d;$('#q').value='';
+  const d=parse(cell.dataset.d);if(d.getMonth()!==view.getMonth())view.setFullYear(d.getFullYear(),d.getMonth(),1);
+  render();
+});
+$('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();e.target.click()}});
+$('#list').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)openView(it.dataset.id)});
+$('#aHint').addEventListener('click',e=>{if(e.target.id==='clearSel'){sel=null;render()}});
+$('#q').addEventListener('input',renderList);
+$('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderGrid()};
+$('#next').onclick=()=>{view.setMonth(view.getMonth()+1);renderGrid()};
+$('#todayBtn').onclick=()=>{const t=new Date();view.setFullYear(t.getFullYear(),t.getMonth(),1);sel=ymd(t);render()};
+$('#addBtn').onclick=()=>openForm(null,sel);
+$('#addDay').onclick=()=>openForm(null,sel);
+$('#editBtn').onclick=()=>{const e=current;$('#viewDlg').close();openForm(e)};
+$('#delBtn').onclick=remove;
+$('#signBtn').onclick=async()=>{if(!sb)return;if(signedIn){await sb.auth.signOut();toast('Signed out')}else openLogin()};
+$('#form').addEventListener('submit',save);
+$('#loginForm').addEventListener('submit',login);
+for(const d of document.querySelectorAll('dialog')){
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+}
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+
+render();
+
+if(CONFIG.supabaseUrl.includes('YOUR-')||CONFIG.supabaseKey.includes('YOUR-')){
+  status('Setup needed: add your Supabase URL and key at the top of the script in index.html.');$('#signBtn').hidden=true;
+}else if(!window.supabase){
+  status('Couldn’t load the calendar library. Check your connection and reload.');$('#signBtn').hidden=true;
+}else{
+  sb=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+  sb.auth.getSession().then(({data})=>setAuth(!!data.session));
+  sb.auth.onAuthStateChange((_e,s)=>setAuth(!!s));
+  load();
+  setInterval(()=>{if(!document.hidden)load()},60000);
+  window.addEventListener('focus',load);
+}
+}
+</script>
+</body>
+</html>
