@@ -94,3 +94,4 @@ const CONFIG={
 - **비밀번호를 바꾸려면:** Supabase → Authentication → Users에서 그 계정을 선택하고 비밀번호를 재설정해요.
 - **Supabase 무료 프로젝트는 일주일 동안 아무도 쓰지 않으면 일시정지돼요.** 그럴 때는 Supabase 대시보드에서 **Restore**를 누르면 다시 켜져요. 데이터는 그대로 남아 있어요.
 - **행사 목록 백업:** Supabase → Table Editor → events → **Export to CSV**
+- **학기·방학 기간 바꾸기:** Supabase → Table Editor → **periods** 표에서 직접 고치거나 줄을 추가해요. `kind`가 `term`이면 시작일과 종료일에 표시가 붙고, `break`이면 그 기간이 회색으로 칠해져요. 처음 설정은 `term-2027.sql`로 했어요.
