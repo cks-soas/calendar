@@ -7,7 +7,8 @@ create table if not exists public.periods (
   label       text not null,
   kind        text not null check (kind in ('term','break')),
   start_date  date not null,
-  end_date    date not null check (end_date >= start_date)
+  end_date    date not null,
+  check (end_date >= start_date)
 );
 alter table public.periods enable row level security;
 grant select on public.periods to anon, authenticated;
